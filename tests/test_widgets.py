@@ -133,6 +133,21 @@ class TestTreeBox(unittest.TestCase):
                 self.assertEqual([line.rstrip() for line in
                                   render(box, 10, 3)], ['p', 'r', 'r body'])
 
+    def test_collapse_all_moves_focus_out_of_covered_children(self):
+        inner = SimpleTree([(Node('root'), [(Node('inner'), None)])])
+        outer = CollapsibleTree(SimpleTree([
+            (inner, [(Node('covered'), None)]),
+        ]))
+        tree = NestedTree(outer, interpret_covered=True)
+        box = TreeBox(tree)
+        inner_child = self.press(box, 'down')
+        self.assertEqual(self.press(box, 'down'), ((0, 0),))
+        self.assertEqual(self.press(box, 'C'), tree.root)
+        self.assertEqual([line.rstrip() for line in render(box, 12, 3)],
+                         ['root', 'inner', ''])
+        self.press(box, 'E', 'down')
+        self.assertEqual(self.press(box, 'C'), inner_child)
+
     def test_keys_reach_the_focused_row_once(self):
         received = []
 
