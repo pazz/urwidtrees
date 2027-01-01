@@ -249,7 +249,9 @@ class NestedTree(Tree):
                 return pos[:i] + (sibling,)
             parent = trees[i].parent_position(pos[i])
             if parent is not None:
-                if not self._interpret_covered:
+                # Hidden children do not join the visible inner siblings.
+                if (not self._interpret_covered
+                        or trees[i].first_child_position(parent) is None):
                     return None
                 # first child at this level: if the parent holds a subtree,
                 # children at inner levels come first
